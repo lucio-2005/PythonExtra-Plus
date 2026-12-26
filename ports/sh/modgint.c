@@ -12,6 +12,7 @@
 #include "debug.h"
 #include "py/runtime.h"
 #include "py/objtuple.h"
+#include "py/objstr.h"
 #include "objgintimage.h"
 #include "objgintfont.h"
 #include <gint/display.h>
@@ -191,6 +192,32 @@ static key_event_t getkey_opt_internal(int opt, int timeout_ms)
     keydev_set_transform(d, tr);
     return ev;
 }
+
+#ifdef FXCG50
+/* Version of getkey_opt_internal() for native modules (see native_api.h). When
+   AC/ON is pressed the VM raises KeyboardInterrupt after getkey() returns, but
+   native modules don't return to the VM, so we have to do it while waiting. */
+key_event_t pe_native_getkey_opt(int opt, int timeout_ms)
+{
+    key_event_t ev;
+    /* getkey_opt_internal() doesn't set an event if there's no time at all */
+    if(timeout_ms == 0)
+        timeout_ms = 1;
+
+    do {
+        int slice_ms = (timeout_ms < 0) ? 20 : min(timeout_ms, 20);
+        ev = getkey_opt_internal(opt, slice_ms);
+        mp_handle_pending(true);
+        if(timeout_ms > 0)
+            timeout_ms -= slice_ms;
+    }
+    while(ev.type == KEYEV_NONE && timeout_ms != 0);
+
+    return ev;
+}
+
+extern const mp_obj_str_t pe_native_api_obj;
+#endif
 
 static mp_obj_t modgint_getkey(void)
 {
@@ -701,6 +728,9 @@ FUN_BETWEEN(dsubimage, 7, 7);
 static const mp_rom_map_elem_t modgint_module_globals_table[] = {
     { MP_OBJ_NEW_QSTR(MP_QSTR___name__), MP_OBJ_NEW_QSTR(MP_QSTR_gint) },
     OBJ(__init__),
+#ifdef FXCG50
+    { MP_ROM_QSTR(MP_QSTR__native_api), MP_ROM_PTR(&pe_native_api_obj) },
+#endif
 
     /* <gint/keycodes.h> */
 

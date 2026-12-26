@@ -56,6 +56,7 @@ ifeq ($(TARGETCASIO),"FXCG50")
     PE_NAME := fx-CG
 
     SRC_C += \
+        ports/sh/native_api.c \
         ports/sh/numworks/modkandinsky.c \
         ports/sh/numworks/modion.c \
 
