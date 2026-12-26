@@ -120,6 +120,20 @@ endif
 
 MICROPY_FLOAT_IMPL ?= none
 
+else ifeq ($(ARCH),sh4eb)
+
+# SH-4A without FPU, big-endian: CASIO fx-CG 50 (use the fxSDK's compiler)
+CROSS = sh-elf-
+CFLAGS_ARCH += -m4-nofpu -mb -ffreestanding -Wa,--dsp
+# Absolute addresses can be relocated on load, which is more efficient than PIC.
+CFLAGS_ARCH += -fno-pic
+MICROPY_FLOAT_IMPL ?= double
+# Integer divisions and all operations on floats are functions from libgcc.
+LINK_RUNTIME ?= 1
+# There is no native emitter for this architecture, so Python files that are
+# part of the module can only use bytecode.
+MPY_CROSS_FLAGS =
+
 else
 $(error architecture '$(ARCH)' not supported)
 endif
