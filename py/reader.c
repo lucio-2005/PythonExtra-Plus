@@ -86,12 +86,17 @@ const uint8_t *mp_reader_try_read_rom(mp_reader_t *reader, size_t len) {
 #include <fcntl.h>
 #include <unistd.h>
 
+// Size of the buffer used to read files, allocated on the heap for each open reader.
+#ifndef MICROPY_READER_POSIX_BUF_SIZE
+#define MICROPY_READER_POSIX_BUF_SIZE (20)
+#endif
+
 typedef struct _mp_reader_posix_t {
     bool close_fd;
     int fd;
     size_t len;
     size_t pos;
-    byte buf[20];
+    byte buf[MICROPY_READER_POSIX_BUF_SIZE];
 } mp_reader_posix_t;
 
 static mp_uint_t mp_reader_posix_readbyte(void *data) {

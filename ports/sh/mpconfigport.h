@@ -64,6 +64,8 @@ extern const struct _mp_print_t mp_debug_print;
 /* Make code written to RAM visible to the instruction fetcher */
 extern void pe_sync_code_caches(void const *start, unsigned int size);
 #define MICROPY_SYNC_CODE_CACHES(start, size) pe_sync_code_caches(start, size)
+/* Read imported files in larger blocks, as each read() is slow */
+#define MICROPY_READER_POSIX_BUF_SIZE        (4096)
 #endif
 
 #define MICROPY_ALLOC_PATH_MAX            (256)
