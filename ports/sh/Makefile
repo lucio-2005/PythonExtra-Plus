@@ -75,6 +75,27 @@ else ifeq ($(TARGETCASIO),"FXCP")
     PE_EXT_NUMWORKS := 0
 endif
 
+# Fast double-precision add, subtract, multiply, divide and compare. They replace
+# libgcc's, which are kept (renamed) for infinities, NaNs and subnormals.
+ifeq ($(TARGETCASIO),"FXCG50")
+FASTFP_O := $(addprefix $(BUILD)/fastfp/, fastfp.o slow_addsub.o slow_mul.o slow_div.o)
+
+$(BUILD)/fastfp/fastfp.o: $(TOP)/ports/sh/fastfp/fastfp.c $(TOP)/ports/sh/fastfp/recip_table.h
+	$(ECHO) "CC $<"
+	$(Q)mkdir -p $(dir $@)
+	$(Q)$(CC) -m4-nofpu -mb -ffreestanding -std=gnu11 -O2 -w -c $< -o $@
+
+$(filter %/slow_addsub.o %/slow_mul.o %/slow_div.o, $(FASTFP_O)): $(BUILD)/fastfp/slow_%.o:
+	$(Q)mkdir -p $(dir $@)
+	$(Q)lib="$$($(CC) -m4-nofpu -mb -print-libgcc-file-name)"; \
+	    $(CC:gcc=ar) p "$$lib" $$($(CC:gcc=ar) t "$$lib" | \
+	        grep -xE '_$*_df\.o|$(*:addsub=add)df3\.o' | head -n 1) > $@.tmp
+	$(Q)$(CC:gcc=objcopy) --redefine-sym ___adddf3=_slow_adddf3 \
+	    --redefine-sym ___subdf3=_slow_subdf3 \
+	    --redefine-sym ___muldf3=_slow_muldf3 \
+	    --redefine-sym ___divdf3=_slow_divdf3 $@.tmp $@
+endif
+
 HEADER := PythonExtra for $(PE_NAME)
 HEADER := $(shell echo -e "\x1b[4;1m$(HEADER)\x1b[0m")
 HEADER := $(HEADER) - $(BUILDTYPE_STR)
@@ -83,7 +104,7 @@ $(info $(HASHES) $(HEADER) $(HASHES))
 
 ASSETS_O := $(SH_ASSETS:%=$(BUILD)/sh_assets/%.o)
 
-OBJ = $(PY_O) $(ASSETS_O) \
+OBJ = $(PY_O) $(ASSETS_O) $(FASTFP_O) \
       $(addprefix $(BUILD)/, $(SRC_C:.c=.o)) \
       $(addprefix $(BUILD)/, $(SRC_ASM:.S=.o))
 
