@@ -412,6 +412,26 @@ int pe_readline(vstr_t *line, char const *prompt)
     return 0; // TODO: return CHAR_CTRL_C on AC/ON instead
 }
 
+#ifdef FXCG50
+#define EXTRA_RAM_START ((void *)0x8c200000)
+#define EXTRA_RAM_END   ((void *)0x8c4e0000) /* 2944 kB */
+
+/* Check that there really is RAM past 2 MB, rather than a mirror of the first
+   2 MB. This goes through P2 addresses to bypass the cache. */
+static bool has_extra_ram(void)
+{
+    uint32_t volatile *extra = (void *)0xac200000;
+    uint32_t volatile *mirror = (void *)0xac000000;
+    uint32_t saved = *mirror;
+
+    *extra = 0x12345678;
+    *mirror = 0x9abcdef0;
+    bool ok = (*extra == 0x12345678);
+    *mirror = saved;
+    return ok;
+}
+#endif
+
 int main(int argc, char **argv)
 {
 #ifdef FX9860G
@@ -522,10 +542,16 @@ int main(int argc, char **argv)
         if(uram_area)
             gc_add(uram_area, uram_area + 300000);
 
+        /* The fx-CG 50 has 8 MB of RAM and the OS mostly uses the first 2 MB.
+           There is some unidentified data near the end, so stop where other
+           add-ins do. CASIO's Python app reportedly has its heap here too, but
+           opening it closes this add-in. */
+        if(gint[HWCALC] == HWCALC_FXCG50 && has_extra_ram())
+            gc_add(EXTRA_RAM_START, EXTRA_RAM_END);
+
         /* Other options:
            - All of _uram (leaving the OS heap for the shell/GUI/etc)
-           - The OS' extra VRAM
-           - Memory past the 2 MB boundary on tested OSes */
+           - The OS' extra VRAM */
         // gc_add(start, end)...
     }
 #endif
