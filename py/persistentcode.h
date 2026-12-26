@@ -73,6 +73,13 @@
     #define MPY_FEATURE_ARCH (MP_NATIVE_ARCH_XTENSAWIN)
 #elif MICROPY_EMIT_RV32
     #define MPY_FEATURE_ARCH (MP_NATIVE_ARCH_RV32IMC)
+#elif MICROPY_PERSISTENT_CODE_LOAD_NATIVE
+    // Native code can be loaded but not emitted.
+    #if defined(__sh__) && defined(__BIG_ENDIAN__) && !defined(__SH_FPU_ANY__)
+        #define MPY_FEATURE_ARCH (MP_NATIVE_ARCH_SH4EB)
+    #else
+        #error "Loading native code is not supported on this architecture."
+    #endif
 #else
     #define MPY_FEATURE_ARCH (MP_NATIVE_ARCH_NONE)
 #endif
@@ -99,6 +106,12 @@ enum {
     MP_NATIVE_ARCH_XTENSAWIN,
     MP_NATIVE_ARCH_RV32IMC,
     MP_NATIVE_ARCH_DEBUG, // this entry should always be last
+
+    // PythonExtra: SH-4A without FPU, big-endian (fx-CG 50 and friends).  There is
+    // no emitter for it, so it's outside of the sequence above, which is used to
+    // index the emitter tables in py/compile.c.  15 is the largest value to fit in
+    // the 4 arch bits; it leaves room for upstream to add new architectures.
+    MP_NATIVE_ARCH_SH4EB = 15,
 };
 
 enum {

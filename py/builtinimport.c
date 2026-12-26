@@ -247,7 +247,15 @@ static void do_load(mp_module_context_t *module_obj, vstr_t *file) {
         mp_compiled_module_t cm;
         cm.context = module_obj;
         mp_raw_code_load_file(file_qstr, &cm);
+        #if MICROPY_RELATIVE_FILE_IMPORTS
+        // Same as mp_parse_compile_execute() does for .py files, so that a .mpy file
+        // can import files located next to it.
+        mp_obj_list_append(MP_STATE_VM(mp_import_stack), MP_OBJ_NEW_QSTR(file_qstr));
+        #endif
         do_execute_proto_fun(cm.context, cm.rc, file_qstr);
+        #if MICROPY_RELATIVE_FILE_IMPORTS
+        mp_obj_list_pop(MP_STATE_VM(mp_import_stack), MP_OBJ_NEW_SMALL_INT(-1));
+        #endif
         return;
     }
     #endif
