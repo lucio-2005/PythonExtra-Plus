@@ -103,6 +103,10 @@ static bool py_file_filter(struct dirent const *ent)
         return false;
     if(ent->d_type == DT_DIR)
         return true;
+#if MICROPY_PERSISTENT_CODE_LOAD
+    if(strendswith(ent->d_name, ".mpy"))
+        return true;
+#endif
     return strendswith(ent->d_name, ".py");
 }
 
@@ -121,6 +125,10 @@ static char *path_to_module(char const *path)
     for(i = 0; i < n; i++) {
         if(i == n - 3 && !strcmp(path + i, ".py"))
             break;
+#if MICROPY_PERSISTENT_CODE_LOAD
+        if(i == n - 4 && !strcmp(path + i, ".mpy"))
+            break;
+#endif
         module[i] = (path[i] == '/') ? '.' : path[i];
     }
     module[i] = 0;

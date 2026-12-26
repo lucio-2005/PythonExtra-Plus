@@ -10,6 +10,8 @@ Requires the [fxSDK](/Lephenixnoir/fxsdk). Go to `ports/fxcg50` or `ports/fx9860
 
 Most of the code is in `ports/sh` and is shared between the platforms.
 
+On the fx-CG 50, compiled modules (`.mpy`) can be imported, including native modules written in C. See [`docs/sh/mpy-en.md`](docs/sh/mpy-en.md).
+
 ---
 
 **Test suite**

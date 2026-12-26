@@ -56,6 +56,16 @@ extern const struct _mp_print_t mp_debug_print;
 #define MICROPY_PY_BUILTINS_ROUND_INT     (1) /* in EXTRA_FEATURES */
 // #define MICROPY_PY_SYS_STDFILES           (1) /* in EXTRA_FEATURES */
 
+/* Loading compiled modules (.mpy), both bytecode and native SH4 code. We don't
+   have an emitter for SH4, so native code always comes from a computer. */
+#ifdef FXCG50
+#define MICROPY_PERSISTENT_CODE_LOAD         (1)
+#define MICROPY_PERSISTENT_CODE_LOAD_NATIVE  (1)
+/* Make code written to RAM visible to the instruction fetcher */
+extern void pe_sync_code_caches(void const *start, unsigned int size);
+#define MICROPY_SYNC_CODE_CACHES(start, size) pe_sync_code_caches(start, size)
+#endif
+
 #define MICROPY_ALLOC_PATH_MAX            (256)
 #define MICROPY_ALLOC_PARSE_CHUNK_INIT    (32)
 #define MICROPY_MEM_STATS                 (0)
