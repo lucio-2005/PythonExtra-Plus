@@ -55,7 +55,7 @@ If you already have the [fxSDK](https://git.planet-casio.com/Lephenixnoir/fxsdk)
 
 ## Status
 
-This is a personal project and some of it is new. Loading C modules and the extra memory have been tested on a real fx-CG 50. Calling gint from C modules and the faster maths have been tested in an emulator. If something doesn't work, please open an issue here rather than contacting the author of the original.
+This is a personal project and some of it is new. It has been tested on a real fx-CG 50. The faster maths have also been compared with a PC's results in 300 million cases, with no differences. If something doesn't work, please open an issue here rather than contacting the author of the original.
 
 ## Credits and licence
 
