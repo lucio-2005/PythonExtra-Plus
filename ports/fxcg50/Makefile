@@ -13,9 +13,13 @@ all: PythonExtraPlus.g3a
 ICONS_RELEASE := --icon-uns=icon-uns.png --icon-sel=icon-sel.png
 ICONS_DEV := --icon-uns=icon-uns-dev.png --icon-sel=icon-sel-dev.png
 
+# Use the date of the last commit, so that building the same version twice gives
+# the same file
+DATE := $(shell TZ=UTC git log -1 --format=%cd --date=format-local:%Y.%m%d.%H%M)
+
 # The internal name must be different from PythonExtra's to install both
 PythonExtraPlus.g3a: $(BUILD)/firmware.bin
-	fxgxa --g3a -n PythonExtra+ --internal=@PYEXTRAP $(ICONS_$(BUILDTYPE)) $< -o $@
+	fxgxa --g3a -n PythonExtra+ --internal=@PYEXTRAP --date=$(DATE) $(ICONS_$(BUILDTYPE)) $< -o $@
 
 send: all
 	fxlink -sw PythonExtraPlus.g3a
