@@ -1,0 +1,76 @@
+# Builds the fx-CG 50 add-in and keeps it with the run for 14 days. When a
+# release is published, the add-in is also attached to it.
+name: Build
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md', 'docs/**']
+  pull_request:
+    paths-ignore: ['**.md', 'docs/**']
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    # To use another runner, set the repository variable CG50_RUNNER to its
+    # label. Don't use your own computer while the repository is public, because
+    # pull requests could then run any code on it.
+    runs-on: ${{ vars.CG50_RUNNER || 'ubuntu-24.04' }}
+    timeout-minutes: 20
+    env:
+      # The toolchain, made by https://github.com/lucio-2005/fxsdk-cg50
+      IMAGE: ghcr.io/lucio-2005/fxsdk-cg50:a80fd5685681ca59
+      # Empty unless this is a release
+      VERSION: ${{ github.event.release.tag_name }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Compare the fast maths with the runner's FPU
+        working-directory: ports/sh/fastfp
+        run: |
+          gcc -O2 -I. fptest.c fastfp.c -o "$RUNNER_TEMP/fptest"
+          "$RUNNER_TEMP/fptest"
+
+      - name: Build
+        run: |
+          docker run --rm --user "$(id -u):$(id -g)" --env HOME=/tmp \
+            --volume "$PWD:/src" "$IMAGE" .github/build.sh "$VERSION"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: PythonExtraPlus
+          path: out/
+          if-no-files-found: error
+          retention-days: 14
+
+  release:
+    if: github.event_name == 'release'
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write # to attach files to the release
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: PythonExtraPlus
+          path: out
+
+      - name: Attach the add-in and the examples
+        working-directory: out
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ github.event.release.tag_name }}
+        run: |
+          zip examples.zip ./*.py ./*.mpy
+          gh release upload "$VERSION" PythonExtraPlus.g3a examples.zip --clobber

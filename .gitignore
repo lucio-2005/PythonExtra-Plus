@@ -27,3 +27,9 @@ user.props
 
 # vscode
 .vscode/
+# Files collected by .github/build.sh
+/out/
+
+# Native modules built from ports/sh/examples
+/ports/sh/examples/**/*.mpy
+.mpy_ld_cache/
