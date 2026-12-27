@@ -1,89 +1,67 @@
-# PythonExtra - A community MicroPython for CASIO calculators
+# <img src="ports/fxcg50/icon-uns.png" alt="" width="92" align="right"> PythonExtra+
 
-*Original MicroPython README: [`README-MicroPython.md`](README-MicroPython.md).*
+Python for the CASIO fx-CG 50, with more memory, faster maths and modules written in C.
 
-This is a MicroPython port for fx-CG 50, fx-9860G III and related CASIO calculators.
+PythonExtra+ is an unofficial version of [PythonExtra](https://git.planet-casio.com/Lephenixnoir/PythonExtra), Lephenixnoir's port of [MicroPython](https://micropython.org) to CASIO calculators. It has everything from the original's development version, plus the features below.
 
-**Build instructions**
+| | |
+|:-:|:-:|
+| ![Mandelbrot set drawn on a white screen](docs/sh/images/cg_native.png) | ![Colour gradient with a white text box and five red bars](docs/sh/images/cg_native_vram.png) |
+| [`cg_native`](ports/sh/examples/cg_native): computed in C, displayed from Python | [`cg_native_vram`](ports/sh/examples/cg_native_vram): drawn entirely from C |
 
-Requires the [fxSDK](/Lephenixnoir/fxsdk). Go to `ports/fxcg50` or `ports/fx9860g3` and run `make`. If it doesn't build, first try to use the `dev` branches for [fxSDK](/Lephenixnoir/fxSDK), [gint](/Lephenixnoir/gint), [fxlibc](/Lephenixnoir/fxlib) and [JustUI](/Lephenixnoir/JustUI). Rebuilds don't always work especially when checking out other commits (maybe my fault), so try to delete `build` if you think that's related.
+## What it adds
 
-Most of the code is in `ports/sh` and is shared between the platforms.
+| Feature | PythonExtra | PythonExtra+ |
+|-|-|-|
+| Free memory for Python | About 460 kB | About 3.3 MB |
+| Compiled modules (`.mpy`) | No | Yes, they import without being compiled on the calculator |
+| Modules written in C | No | Yes, and they can [draw, read keys and use files](docs/sh/mpy-en.md#calling-gint-from-a-native-module) |
+| Decimal numbers | Standard GCC routines | Faster routines, with the same results |
+| Importing files | Read 20 bytes at a time | Read 4 kB at a time |
 
-On the fx-CG 50, compiled modules (`.mpy`) can be imported, including native modules written in C. See [`docs/sh/mpy-en.md`](docs/sh/mpy-en.md).
+These are for the **fx-CG 50**, also sold as the Graph 90+E. The fx-9860G III and fx-CP 400 versions are the same as in the original.
 
----
+## Installing
 
-**Test suite**
+1. Back up your calculator. A mistake in a C module can crash it.
+2. Download `PythonExtraPlus.g3a` from the [latest release](../../releases/latest). You can also [build it](#building).
+3. Connect the calculator by USB, copy the file to its main storage and eject it.
 
-Located in [`ports/sh/examples`](ports/sh/examples).
+It can be installed next to the original PythonExtra. To try the new features, also copy the files in `examples.zip` and open `cg_native.py`.
 
-* **fx-CG**: Whether the program successfully runs on PythonExtra on
-  models of the fx-CG family. This is typically tested on a Graph 90+E but
-  should include the fx-CG 10/20/50.
-* **G-III**: Whether the program successfully runs on G-III models.
-  This does **not** include older models like the fx-9860G II.
-* **Raw speedup**: Speedup from using PythonExtra instead of the official
-  Python app, without changing the code (as a ratio of execution times).
-* **Full speedup**: Seedup from using PythonExtra-provided modules for
-  rendering and input (usually `gint`), after changing the program's code.
+## Writing programs
 
-| Program | fx-CG | G-III | Raw speedup | Full speedup |
-| ------- | ----- | ----- | ----------- | ------------ |
-| Chute tridimensionnelle | Yes | Yes | x1.36 | x2.26 ⁽¹⁾ |
-| Bad Apple | Meh⁽²⁾ | - | TODO | TODO |
-| Island of the Dead Kings | TODO | TODO | TODO | TODO |
-| Synchro-Donjon (AI mode) | Yes | TODO | x1.82 | - |
-| Flappy Bird | Yes | Yes | x1.04 | x2.35 |
+Your Python programs for PythonExtra work as they are. The available modules are:
 
-⁽¹⁾ After upgrading to full-screen 396x224 instead of the original 120x80. (!)
+- [`gint`](docs/sh/modgint-en.md): fast drawing, images, fonts and keyboard input
+- [`casioplot`](docs/sh/modcasioplot-en.md): compatible with CASIO's own Python app
+- [NumWorks modules](docs/sh/NWcompat_modules_en.md): run programs made for NumWorks calculators
+- [Compiled and C modules](docs/sh/mpy-en.md): how to make them, with examples
 
-⁽²⁾ Bad Apple requires unloading modules to not run out of memory, and I
-haven't been able to consistently do that. See the `unload-modules` branch.
+There are more programs to try in [`ports/sh/examples`](ports/sh/examples).
 
----
+## Building
 
-**Basic benchmarks**
+With Docker, there's nothing else to install:
 
-PythonExtra is slightly faster than the official Python app, probably due to
-optimization during compilation of the VM. The tests below show the effect on
-basic Python operations.
+```bash
+docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD:/src" \
+    ghcr.io/lucio-2005/fxsdk-cg50 .github/build.sh
+```
 
-| Test | Program | Official Python (fx-CG 50) | PythonExtra (fx-CG 50) |
-| ---- | ------- | -------------------------- | ---------------------- |
-| VM speed | `pe_loop.py` (1 million `pass`) | ~12 seconds | 8.9 seconds |
-| Shell output | `pe_print.py` (print 100000 integers) | ~22 seconds | 11.3 seconds |
-| Large integers | `pe_fact.py` (compute 250!, 500 times) | ~15 seconds | 8.6 seconds |
+The add-in and the examples are then in the `out` folder. This is also what [GitHub Actions](.github/workflows/build.yml) does after each change.
 
----
+If you already have the [fxSDK](https://git.planet-casio.com/Lephenixnoir/fxsdk), with [gint](https://git.planet-casio.com/Lephenixnoir/gint) and [JustUI](https://git.planet-casio.com/Lephenixnoir/JustUI), run `make` in `ports/fxcg50`.
 
-**TODO list**
+## Status
 
-Bugs to fix:
-- Fix not world switching during filesystem accesses (very unstable)
-- Fix current working directory not changing during a module import (for
-  relative imports)
-- Fix casioplot not stopping on the last `show_screen()`
+This is a personal project and some of it is new. Loading C modules and the extra memory have been tested on a real fx-CG 50. Calling gint from C modules and the faster maths have been tested in an emulator. If something doesn't work, please open an issue here rather than contacting the author of the original.
 
-Python features:
-- Compare features with existing implementations and other brands
-- Get filesystem access (open etc) with the POSIX interface
-- Get a decent amount of RAM not just the fixed 32 kiB that's hardcoded so far
+## Credits and licence
 
-UI:
-- Add an option for fixed-width font which also sets $COLUMNS properly so that
-  MicroPython paginates (requires better getenv/setenv support in fxlibc)
-- Use [unicode-fonts](/Lephenixnoir/unicode-fonts) to provide Unicode support
-  * Extend it with a fixed-width uf8x9 which maybe changes some glyphs (like
-    `i` and `l`; the usual fixed-width unambiguous styles)
-  * Try and provide a font smaller than 5x7 for more compact shell on mono
-- A decent keymap that can input all relevant characters into the shell
-- Features that would match MicroPython's readline:
-   * Multi-line input (figure out how to store it); also, auto-indent
-   * History (use `MP_STATE_PORT(readline_hist)` with `readline_push_history()`
-     for a start); also, zsh-style search
-   * Autocompletion (use `mp_repl_autocomplete()` which should hook just fine)
+- [Lephenixnoir](https://git.planet-casio.com/Lephenixnoir) made PythonExtra, the fxSDK, gint and JustUI, with contributions from the [Planète Casio](https://www.planet-casio.com) community.
+- [MicroPython](https://micropython.org) is by Damien George and its contributors.
 
-Future wishes:
-- Build for fx-9860G II (requires manual filesystem support)
-- Lephe's secret ideas (complete previous list to unlock)
+PythonExtra+ is under the [MIT licence](LICENSE), except for some files listed there.
+
+The original READMEs are [here for PythonExtra](README-PythonExtra.md), with benchmarks and compatibility lists, and [here for MicroPython](README-MicroPython.md).
