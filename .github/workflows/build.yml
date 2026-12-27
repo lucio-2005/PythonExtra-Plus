@@ -11,6 +11,11 @@ on:
   release:
     types: [published]
   workflow_dispatch:
+    inputs:
+      toolchain:
+        description: Toolchain to build with
+        type: choice
+        options: [pinned, latest, dev]
 
 permissions:
   contents: read
@@ -27,8 +32,12 @@ jobs:
     runs-on: ${{ vars.CG50_RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: 20
     env:
-      # The toolchain, made by https://github.com/lucio-2005/fxsdk-cg50
-      IMAGE: ghcr.io/lucio-2005/fxsdk-cg50:a80fd5685681ca59
+      # The toolchain, from https://github.com/lucio-2005/fxsdk-cg50. The sha256
+      # always selects this exact image. To update it, copy the name from the
+      # notes of a release there.
+      PINNED: ghcr.io/lucio-2005/fxsdk-cg50:0.0.0@sha256:8371d985ab829fa0f3e65c7cd02a7b6863dc669f71d5da56a93e637746e94be9
+      # Only for trying other versions with "Run workflow"
+      TOOLCHAIN: ${{ inputs.toolchain || 'pinned' }}
       # Empty unless this is a release
       VERSION: ${{ github.event.release.tag_name }}
     steps:
@@ -42,8 +51,14 @@ jobs:
 
       - name: Build
         run: |
+          if [ "$TOOLCHAIN" = pinned ]; then
+            image="$PINNED"
+          else
+            image="${PINNED%%:*}:$TOOLCHAIN"
+          fi
+          echo "Toolchain: \`$image\`" >> "$GITHUB_STEP_SUMMARY"
           docker run --rm --user "$(id -u):$(id -g)" --env HOME=/tmp \
-            --volume "$PWD:/src" "$IMAGE" .github/build.sh "$VERSION"
+            --volume "$PWD:/src" "$image" .github/build.sh "$VERSION"
 
       - uses: actions/upload-artifact@v7
         with:
