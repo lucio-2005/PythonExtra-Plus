@@ -1,6 +1,6 @@
 # Compiled modules (`.mpy` files)
 
-On the fx-CG 50 and compatible models, PythonExtra can import compiled modules. There are two types:
+On the fx-CG 50 and compatible models, PythonExtra+ can import compiled modules. There are two types:
 
 - **Bytecode modules** are Python files compiled in advance on a computer. They run at the same speed as the original but load faster and use less memory during import, since the calculator doesn't have to compile them.
 - **Native modules** are written in C and compiled to machine code for the calculator's SH4 processor. They're much faster for heavy computations.
@@ -86,13 +86,13 @@ The other functions never raise exceptions. A loop which only uses `pollevent()`
 
 ### Versions
 
-The table starts with a magic number, a version, and its size. New functions are only added at the end and don't change the version, so a compiled module keeps working with later versions of PythonExtra. The version only changes if existing modules would break. `pe_native_api_get()` checks all this and raises `ImportError` if:
+The table starts with a magic number, a version, and its size. New functions are only added at the end and don't change the version, so a compiled module keeps working with later versions of PythonExtra+. The version only changes if existing modules would break. `pe_native_api_get()` checks all this and raises `ImportError` if:
 
-- PythonExtra is older than the `native_api.h` used to build the module, even if the module doesn't use the new functions. Update PythonExtra, or build with the older header.
+- PythonExtra+ is older than the `native_api.h` used to build the module, even if the module doesn't use the new functions. Update PythonExtra+, or build with the older header.
 - The version is different. Rebuild the module.
 
 ## Errors
 
 - `incompatible .mpy file`: the file is damaged, or compiled for another version of MicroPython.
 - `incompatible .mpy arch`: this is a native module for another processor. Rebuild it with `ARCH=sh4eb`.
-- `PythonExtra is too old for this module` or `module was built for another native API version`: see [Versions](#versions).
+- `PythonExtra+ is too old for this module` or `module was built for another native API version`: see [Versions](#versions).

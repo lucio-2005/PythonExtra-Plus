@@ -8,15 +8,16 @@ SH_ASSETS := img_modifier_states.png font_9.png font_13.png font_19.png PoliceNW
 SH_METADATA := fxconv-metadata.txt
 SH_CONVFLAGS := --cg
 
-all: PythonExtra.g3a
+all: PythonExtraPlus.g3a
 
 ICONS_RELEASE := --icon-uns=icon-uns.png --icon-sel=icon-sel.png
 ICONS_DEV := --icon-uns=icon-uns-dev.png --icon-sel=icon-sel-dev.png
 
-PythonExtra.g3a: $(BUILD)/firmware.bin
-	fxgxa --g3a -n PythonExtra $(ICONS_$(BUILDTYPE)) $< -o $@
+# The internal name must be different from PythonExtra's to install both
+PythonExtraPlus.g3a: $(BUILD)/firmware.bin
+	fxgxa --g3a -n PythonExtra+ --internal=@PYEXTRAP $(ICONS_$(BUILDTYPE)) $< -o $@
 
 send: all
-	fxlink -sw PythonExtra.g3a
+	fxlink -sw PythonExtraPlus.g3a
 
 include $(TOP)/ports/sh/Makefile

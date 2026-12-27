@@ -10,6 +10,15 @@
 #include <gint/rtc.h>
 #include "widget_shell.h"
 
+/* Name shown to the user */
+#ifdef FXCG50
+#define PE_APP_NAME "PythonExtra+"
+#define MICROPY_BANNER_NAME_AND_VERSION \
+    PE_APP_NAME " " PE_BUILD " (MicroPython " MICROPY_VERSION_STRING_BASE ")"
+#else
+#define PE_APP_NAME "PythonExtra"
+#endif
+
 /* Debugging options: PythonExtra debug tools (pretty much required for any
    other one), MicroPython's verbose logging. */
 /* PythonExtra's main debug flag */

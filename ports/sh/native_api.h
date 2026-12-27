@@ -5,7 +5,7 @@
 //---------------------------------------------------------------------------//
 // pe.native_api: Functions that native .mpy modules can call (fx-CG 50 only)
 //
-// This header is used by both PythonExtra and native modules. Modules should
+// This header is used by both PythonExtra+ and native modules. Modules should
 // include it before any gint header, and get the table in mpy_init() with
 // pe_native_api_get(). See docs/sh/mpy-en.md.
 //---
@@ -42,7 +42,7 @@
 typedef struct {
     uint32_t magic;
     uint32_t version;
-    /* Size of the structure in the running version of PythonExtra */
+    /* Size of the structure in the running version of PythonExtra+ */
     uint32_t size;
 
     /*** Screen ***/
@@ -109,7 +109,7 @@ typedef struct {
 
 #include "py/dynruntime.h"
 
-/* Get the table, or raise ImportError if the running version of PythonExtra
+/* Get the table, or raise ImportError if the running version of PythonExtra+
    cannot provide everything in this header. Call this in mpy_init(), after
    MP_DYNRUNTIME_INIT_ENTRY. This imports the gint module, which clears the
    VRAM like `import gint` does in Python. */
@@ -145,7 +145,7 @@ static inline pe_native_api_t const *pe_native_api_get(void)
     if(!api || api->magic != PE_NATIVE_API_MAGIC ||
        api->size < sizeof(pe_native_api_t))
         mp_raise_msg(ImportError, MP_ERROR_TEXT(
-            "PythonExtra is too old for this module"));
+            "PythonExtra+ is too old for this module"));
     return api;
 }
 

@@ -127,7 +127,7 @@ release:
 	$(MAKE) -C ../fx9860g3
 	$(MAKE) -C ../fxcg50
 	$(MAKE) -C ../fxcp
-	cd ../sh && zip "$(ARCHIVE)" -j ../fx9860g3/PythonEx.g1a ../fxcg50/PythonExtra.g3a ../fxcp/PythonExtra-hh2.bin
+	cd ../sh && zip "$(ARCHIVE)" -j ../fx9860g3/PythonEx.g1a ../fxcg50/PythonExtraPlus.g3a ../fxcp/PythonExtra.hh3
 	cd ../sh && zip "$(ARCHIVE)" -r examples modules
 
 .PHONY: release

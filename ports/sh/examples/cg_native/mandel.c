@@ -1,4 +1,4 @@
-/* Example of a native module for PythonExtra: renders the Mandelbrot set.
+/* Example of a native module for PythonExtra+: renders the Mandelbrot set.
    Build it with `make`, then copy mandel.mpy and cg_native.py to the calc. */
 
 #include "py/dynruntime.h"

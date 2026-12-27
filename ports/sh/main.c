@@ -280,9 +280,9 @@ static void pe_update_title(void)
     }
 #else
     if(!folder)
-        jlabel_set_text(PE.title, "PythonExtra");
+        jlabel_set_text(PE.title, PE_APP_NAME);
     else
-        jlabel_asprintf(PE.title, "PythonExtra (%s)", folder);
+        jlabel_asprintf(PE.title, PE_APP_NAME " (%s)", folder);
 #endif
 }
 
