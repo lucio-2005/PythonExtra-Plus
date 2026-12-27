@@ -46,10 +46,12 @@ With Docker, there's nothing else to install:
 
 ```bash
 docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD:/src" \
-    ghcr.io/lucio-2005/fxsdk-cg50 .github/build.sh
+    ghcr.io/lucio-2005/fxsdk-cg50:0.0.0 .github/build.sh
 ```
 
 The add-in and the examples are then in the `out` folder. This is also what [GitHub Actions](.github/workflows/build.yml) does after each change.
+
+To get exactly the same add-in as in a release after 1.0.0, check out its tag, use the image named `PINNED` in that workflow, and add the version at the end of the command, such as `.github/build.sh v1.0.1`.
 
 If you already have the [fxSDK](https://git.planet-casio.com/Lephenixnoir/fxsdk), with [gint](https://git.planet-casio.com/Lephenixnoir/gint) and [JustUI](https://git.planet-casio.com/Lephenixnoir/JustUI), run `make` in `ports/fxcg50`.
 
