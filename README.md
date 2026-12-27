@@ -36,7 +36,7 @@ Your Python programs for PythonExtra work as they are. The available modules are
 - [`gint`](docs/sh/modgint-en.md): fast drawing, images, fonts and keyboard input
 - [`casioplot`](docs/sh/modcasioplot-en.md): compatible with CASIO's own Python app
 - [NumWorks modules](docs/sh/NWcompat_modules_en.md): run programs made for NumWorks calculators
-- [Compiled and C modules](docs/sh/mpy-en.md): how to make them, with examples
+- [Compiled and C modules](docs/sh/mpy-en.md): how to make them, with examples. To start your own, use the [module template](https://github.com/lucio-2005/PythonExtra-Plus-Module)
 
 There are more programs to try in [`ports/sh/examples`](ports/sh/examples).
 

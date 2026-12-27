@@ -20,6 +20,8 @@ Any `mpy-cross` generating version 6 files works. Don't use `-march`, and avoid 
 
 ## Native modules
 
+The easiest way to start is the [module template](https://github.com/lucio-2005/PythonExtra-Plus-Module), which builds with Docker or on GitHub. The rest of this section explains how to do it from this repository.
+
 You need the [fxSDK](https://git.planet-casio.com/Lephenixnoir/fxsdk) with its compiler, and two Python packages:
 
 ```bash
